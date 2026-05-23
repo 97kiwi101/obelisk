@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daggerheart Lore Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div id="left-panel">
+        <h2>Lore Database</h2>
+        <button class="add-btn" onclick="openAddNode()">+ Add New Node</button>
+        
+        <div id="sidebar-controls">
+            <input type="text" id="sidebar-search" class="edit-input" placeholder="Search nodes..." oninput="renderSidebar()">
+            <div class="sidebar-row">
+                <select id="sidebar-filter" class="edit-input" onchange="renderSidebar()">
+                    <option value="All">All Types</option>
+                    <option value="Person">Person</option>
+                    <option value="Creature">Creature</option>
+                    <option value="Town">Town</option>
+                    <option value="Region">Region</option>
+                    <option value="Item">Item</option>
+                    <option value="Power">Power</option>
+                </select>
+                <select id="sidebar-sort" class="edit-input" onchange="renderSidebar()">
+                    <option value="A-Z">A-Z</option>
+                    <option value="Z-A">Z-A</option>
+                    <option value="Size-Desc">Largest Nodes</option>
+                    <option value="Size-Asc">Smallest Nodes</option>
+                </select>
+            </div>
+        </div>
+        <ul id="node-list"></ul>
+    </div>
+
+    <div id="lore-graph"></div>
+
+    <div id="side-panel">
+        
+        <div id="display-view">
+            <h2 id="panel-title">Node Title</h2>
+            <div class="tag" id="panel-type">Type</div>
+            <p id="panel-content">Content goes here.</p>
+
+            <div id="read-connections-wrapper" style="margin-top: 20px; border-top: 1px solid #444; padding-top: 15px;">
+                <label style="font-size: 0.85em; color: #aaa; text-transform: uppercase;">Related Connections:</label>
+                <ul id="read-connections-list" style="list-style: none; padding: 0; margin: 0; margin-top: 10px;"></ul>
+            </div>
+
+            <button class="edit-btn" onclick="openEditMode()">Edit Node</button>
+            <button class="close-btn" onclick="closePanel()">Close</button>
+        </div>
+
+        <div id="edit-view" style="display: none; flex-direction: column;">
+            <h2 id="edit-header">Edit Node</h2>
+            
+            <label>Name</label>
+            <input type="text" id="edit-title" class="edit-input">
+            
+            <label>Type</label>
+            <select id="edit-type" class="edit-input">
+                <option value="Person">Person</option>
+                <option value="Creature">Creature</option>
+                <option value="Town">Town</option>
+                <option value="Region">Region</option>
+                <option value="Item">Item</option>
+                <option value="Power">Power</option>
+            </select>
+            
+            <label>Details</label>
+            <textarea id="edit-content" class="edit-input" rows="4"></textarea>
+
+            <div id="edit-connections-wrapper">
+                <label>Existing Connections:</label>
+                <div id="edit-connections-list"></div>
+            </div>
+
+            <label>Add Connections:</label>
+            <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+                <input list="node-names" id="edit-connection" class="edit-input" style="margin-bottom: 0; width: 100%;" placeholder="Search and click to auto-add..." oninput="autoStageConnection()">
+            </div>
+            <ul id="staged-connections-list" style="margin-bottom: 15px; padding-left: 0; list-style: none;"></ul>
+            <datalist id="node-names"></datalist>
+
+            <button class="save-btn" onclick="saveEdits()">Save & Sync</button>
+            <button class="delete-btn" id="delete-btn" onclick="deleteNode()">Delete Node</button>
+            <button class="close-btn" onclick="cancelEdit()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

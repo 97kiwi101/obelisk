@@ -1,0 +1,36 @@
+{
+  "nodes": [
+    {
+      "id": 4,
+      "label": "Karcer",
+      "type": "Person",
+      "content": ""
+    },
+    {
+      "id": 5,
+      "label": "The Sword of Karcer",
+      "type": "Item",
+      "content": "The legendary sword that was once wielded by Carser to seal the entity away.  \n\nThe sword was plugged into stone. \n\nThe sword was crafted by a knight and scribe, Karcer.  "
+    },
+    {
+      "id": 6,
+      "label": "The Party of Karcer",
+      "type": "Power",
+      "content": "This is the heros that traveled with Karcer. (the name can change) "
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-17794705150270.9184956222904626",
+      "from": 4,
+      "to": 5,
+      "label": "Created and weilds"
+    },
+    {
+      "id": "edge-17794711635610.04855425653140588",
+      "from": 4,
+      "to": 6,
+      "label": "Connected to"
+    }
+  ]
+}
