@@ -9,9 +9,26 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const dataFilePath = path.join(__dirname, 'public', 'data.json');
+const uploadsDir = path.join(__dirname, 'public', 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
-// Serve the HTML, CSS, and JS files from the 'public' folder
 app.use(express.static('public'));
+
+// Image upload endpoint — requires: npm install multer
+try {
+    const multer = require('multer');
+    const storage = multer.diskStorage({
+        destination: (req, file, cb) => cb(null, uploadsDir),
+        filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
+    });
+    const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+    app.post('/upload', upload.single('image'), (req, res) => {
+        if (!req.file) return res.status(400).json({ error: 'No file received' });
+        res.json({ url: '/uploads/' + req.file.filename });
+    });
+} catch (e) {
+    app.post('/upload', (req, res) => res.status(503).json({ error: 'Run: npm install multer' }));
+}
 
 // When a browser connects to the website
 io.on('connection', (socket) => {

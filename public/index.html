@@ -10,18 +10,21 @@
 </head>
 <body>
     <div id="left-panel">
-        <h2>Lore Database</h2>
+        <div class="panel-header">
+            <h2>Lore Database</h2>
+            <button class="panel-toggle-btn" onclick="toggleSidebar()" title="Close sidebar">✕</button>
+        </div>
         <button class="add-btn" onclick="openAddNode()">+ Add New Node</button>
-        
+        <button class="manage-areas-btn" onclick="openAreaModal()">⬡ Regions</button>
+
         <div id="sidebar-controls">
-            <input type="text" id="sidebar-search" class="edit-input" placeholder="Search nodes..." oninput="renderSidebar()">
+            <input type="text" id="sidebar-search" class="edit-input" placeholder="Search names and details..." oninput="renderSidebar()">
             <div class="sidebar-row">
                 <select id="sidebar-filter" class="edit-input" onchange="renderSidebar()">
                     <option value="All">All Types</option>
                     <option value="Person">Person</option>
                     <option value="Creature">Creature</option>
                     <option value="Town">Town</option>
-                    <option value="Region">Region</option>
                     <option value="Item">Item</option>
                     <option value="Power">Power</option>
                 </select>
@@ -32,9 +35,15 @@
                     <option value="Size-Asc">Smallest Nodes</option>
                 </select>
             </div>
+            <select id="sidebar-area-filter" class="edit-input" style="margin-bottom: 0;" onchange="renderSidebar()">
+                <option value="All">All Areas</option>
+            </select>
         </div>
+        <div id="sidebar-count" class="sidebar-count"></div>
         <ul id="node-list"></ul>
     </div>
+
+    <button id="hamburger-open" onclick="toggleSidebar()" title="Open sidebar">☰</button>
 
     <div id="lore-graph"></div>
 
@@ -48,6 +57,11 @@
             <div id="read-connections-wrapper" style="margin-top: 20px; border-top: 1px solid #444; padding-top: 15px;">
                 <label style="font-size: 0.85em; color: #aaa; text-transform: uppercase;">Related Connections:</label>
                 <ul id="read-connections-list" style="list-style: none; padding: 0; margin: 0; margin-top: 10px;"></ul>
+            </div>
+
+            <div id="read-regions-wrapper" style="margin-top: 15px; border-top: 1px solid #444; padding-top: 15px;">
+                <label style="font-size: 0.85em; color: #aaa; text-transform: uppercase;">Regions:</label>
+                <div id="read-regions-list" style="margin-top: 8px;"></div>
             </div>
 
             <button class="edit-btn" onclick="openEditMode()">Edit Node</button>
@@ -65,13 +79,28 @@
                 <option value="Person">Person</option>
                 <option value="Creature">Creature</option>
                 <option value="Town">Town</option>
-                <option value="Region">Region</option>
                 <option value="Item">Item</option>
                 <option value="Power">Power</option>
             </select>
             
             <label>Details</label>
             <textarea id="edit-content" class="edit-input" rows="4"></textarea>
+
+            <label>Image</label>
+            <div class="img-tab-bar">
+                <button type="button" class="img-tab active" id="tab-url" onclick="switchImgTab('url')">🔗 URL</button>
+                <button type="button" class="img-tab" id="tab-file" onclick="switchImgTab('file')">📁 Upload</button>
+            </div>
+            <div id="img-url-section">
+                <input type="text" id="edit-image-url" class="edit-input" placeholder="https://..." oninput="previewImageFromUrl()">
+            </div>
+            <div id="img-file-section" style="display:none;">
+                <input type="file" id="edit-image-file" accept="image/*" class="edit-input" style="cursor:pointer; padding:6px;" onchange="uploadImageFile(this)">
+            </div>
+            <div id="img-preview-wrapper" style="display:none; align-items:center; gap:12px; margin-bottom:15px;">
+                <img id="img-preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #555;">
+                <button type="button" onclick="clearImage()" style="background:none;border:1px solid #555;color:#aaa;padding:4px 10px;border-radius:4px;cursor:pointer;margin-top:0;font-size:0.8em;">✕ Remove</button>
+            </div>
 
             <div id="edit-connections-wrapper">
                 <label>Existing Connections:</label>
@@ -85,9 +114,41 @@
             <ul id="staged-connections-list" style="margin-bottom: 15px; padding-left: 0; list-style: none;"></ul>
             <datalist id="node-names"></datalist>
 
+            <label>Regions</label>
+            <div id="edit-regions-list" style="margin-bottom: 15px;"></div>
+
             <button class="save-btn" onclick="saveEdits()">Save & Sync</button>
             <button class="delete-btn" id="delete-btn" onclick="deleteNode()">Delete Node</button>
             <button class="close-btn" onclick="cancelEdit()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Area Manager Modal -->
+    <div id="area-modal">
+        <div id="area-modal-content">
+            <div id="area-list-view">
+                <div class="modal-header">
+                    <h2>Manage Areas</h2>
+                    <button class="modal-close-btn" onclick="closeAreaModal()">✕</button>
+                </div>
+                <button class="add-btn" style="margin-bottom: 15px; width: 100%;" onclick="openCreateArea()">+ New Area</button>
+                <ul id="area-list"></ul>
+            </div>
+            <div id="area-edit-view" style="display: none;">
+                <div class="modal-header">
+                    <h2 id="area-edit-header">Create Area</h2>
+                    <button class="modal-close-btn" onclick="showAreaList()">← Back</button>
+                </div>
+                <label>Area Name</label>
+                <input type="text" id="area-name-input" class="edit-input" style="width: 100%;" placeholder="e.g. The Northern Wastes">
+                <label>Color</label>
+                <input type="color" id="area-color-input" value="#3498db" style="width: 100%; height: 42px; padding: 4px; border-radius: 4px; border: 1px solid #444; background: #222; cursor: pointer; margin-bottom: 15px;">
+                <label>Assign Nodes</label>
+                <input list="node-names" id="area-node-input" class="edit-input" style="width: 100%;" placeholder="Type a node name to add..." oninput="autoStageAreaNode()">
+                <ul id="staged-area-nodes-list"></ul>
+                <button class="save-btn" style="width: 100%;" onclick="saveArea()">Save Area</button>
+                <button class="close-btn" style="width: 100%; margin-top: 8px;" onclick="showAreaList()">Cancel</button>
+            </div>
         </div>
     </div>
 
